@@ -1,0 +1,24 @@
+# Build artifacts
+target/
+*.class
+*.jar
+*.war
+
+# Local database credentials (NEVER commit real credentials)
+config/db.properties
+.env
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Logs & temporary files
+logs/
+*.log
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,199 @@
+ward_num,ward_name,zone_name,population,flood_incidents,mapped_drains,high_or_critical_drains
+1,Kempegowda Ward,Yelahanka,34783,2,2,0
+2,Chowdeswari Ward,Unassigned,36602,0,0,0
+3,Atturu,Unassigned,58129,0,0,0
+4,Yelahanka Satellite Town,Yelahanka,41986,1,1,0
+5,Jakkuru,Unassigned,52025,0,0,0
+6,Thanisandra,Yelahanka,71855,3,2,0
+7,Byatarayanapura,Yelahanka,72154,4,4,0
+8,Kodigehalli,Yelahanka,47546,1,1,0
+9,Vidyaranyapura,Yelahanka,57195,1,1,0
+10,Dodda Bommasandra,Unassigned,36396,0,0,0
+11,Kuvempu Nagar,Dasarahalli,37128,1,1,0
+12,Shettihalli,Dasarahalli,61071,2,2,0
+13,Mallasandra,Unassigned,41482,0,0,0
+14,Bagalakunte,Dasarahalli,65113,2,2,0
+15,T Dasarahalli,Unassigned,33042,0,0,0
+16,Jalahalli,Unassigned,37959,0,0,0
+17,J P Park,West,49610,1,1,1
+18,Radhakrishna Temple Ward,East,35122,1,1,0
+19,Sanjaya Nagar,Unassigned,32491,0,0,0
+20,Ganga Nagar,East,27361,2,2,0
+21,Hebbala,East,32516,3,3,0
+22,Vishwanath Nagenahalli,Unassigned,51592,0,0,0
+23,Nagavara,East,60483,1,0,0
+24,HBR Layout,East,58967,2,2,0
+25,Horamavu,Mahadevapura,95368,2,2,0
+26,Ramamurthy Nagar,Mahadevapura,47358,2,1,0
+27,Banasavadi,Unassigned,51268,0,0,0
+28,Kammanahalli,East,47074,1,1,0
+29,Kacharkanahalli,East,33588,1,1,0
+30,Kadugondanahalli,Unassigned,45748,0,0,0
+31,Kushal Nagar,Unassigned,41936,0,0,0
+32,Kaval Bairasandra,Unassigned,39334,0,0,0
+33,Manorayanapalya,Unassigned,47926,0,0,0
+34,Gangenahalli,Unassigned,24308,0,0,0
+35,Aramane Nagara,Unassigned,36738,0,0,0
+36,Mattikere,Unassigned,37036,0,0,0
+37,Yeshwanthpura,Unassigned,41107,0,0,0
+38,HMT Ward,RR Nagar,36879,2,2,0
+39,Chokkasandra,Dasarahalli,59289,1,1,0
+40,Dodda Bidarakallu,RR Nagar,72794,3,3,0
+41,Peenya Industrial Area,Unassigned,57814,0,0,0
+42,Lakshmi Devi Nagar,Unassigned,41352,0,0,0
+43,Nandini Layout,West,51200,3,2,0
+44,Marappana Palya,Unassigned,40212,0,0,0
+45,Malleswaram,West,34196,1,1,0
+46,Jayachamarajendra  Nagar,Unassigned,31449,0,0,0
+47,Devara Jeevanahalli,Unassigned,42135,0,0,0
+48,Muneshwara Nagar,Unassigned,35814,0,0,0
+49,Lingarajapura,Unassigned,37955,0,0,0
+50,Benniganahalli,East,49094,1,1,0
+51,Vijnanapura,Mahadevapura,46159,3,3,0
+52,K R Puram,Mahadevapura,35168,1,0,0
+53,Basavanapura,Unassigned,48585,0,0,0
+54,Hudi,Unassigned,50191,0,0,0
+55,Devasandra,Mahadevapura,33946,1,1,0
+56,A Narayanapura,Mahadevapura,43443,1,1,0
+57,C V Raman Nagar,Unassigned,58815,0,0,0
+58,New Tippasandara,Unassigned,43983,0,0,0
+59,Maruthi Seva Nagar,Unassigned,40362,0,0,0
+60,Sagayarapuram,Unassigned,35334,0,0,0
+61,S K Garden,Unassigned,38050,0,0,0
+62,Ramaswamy Palya,Unassigned,34394,0,0,0
+63,Jayamahal,Unassigned,21728,0,0,0
+64,Rajamahal Guttahalli,Unassigned,31118,0,0,0
+65,Kadu Malleshwar Ward,West,35609,1,1,0
+66,Subramanya Nagar,Unassigned,35709,0,0,0
+67,Nagapura,Unassigned,34574,0,0,0
+68,Mahalakshimpuram,Unassigned,44615,0,0,0
+69,Laggere,West,57077,3,1,1
+70,Rajagopal Nagar,Dasarahalli,61479,2,2,0
+71,Hegganahalli,Unassigned,66314,0,0,0
+72,Herohalli,RR Nagar,62272,3,3,0
+73,Kottegepalya,RR Nagar,68922,3,1,0
+74,Shakthi Ganapathi Nagar,Unassigned,43844,0,0,0
+75,Shankar Matt,West,48734,3,2,0
+76,Gayithri Nagar,Unassigned,33236,0,0,0
+77,Dattatreya Temple,West,33388,3,1,0
+78,Pulikeshinagar,Unassigned,28835,0,0,0
+79,Sarvagna Nagar,Unassigned,37291,0,0,0
+80,Hoysala Nagar,Unassigned,35228,0,0,0
+81,Vijnana Nagar,Mahadevapura,57062,2,2,0
+82,Garudachar Playa,Mahadevapura,49631,3,3,0
+83,Kadugodi,Unassigned,43942,0,0,0
+84,Hagadur,Mahadevapura,50556,4,4,0
+85,Dodda Nekkundi,Mahadevapura,63083,3,3,0
+86,Marathahalli,Mahadevapura,39768,1,1,0
+87,HAL Airport,Unassigned,39926,0,0,0
+88,Jeevanbhima Nagar,East,38251,1,1,0
+89,Jogupalya,East,33793,2,1,0
+90,Halsoor,East,35090,1,0,0
+91,Bharathi Nagar,East,32689,1,0,0
+92,Shivaji Nagar,East,37506,1,0,0
+93,Vasanth Nagar,Unassigned,22815,0,0,0
+94,Gandhinagar,Unassigned,31208,0,0,0
+95,Subhash Nagar,West,37693,3,2,0
+96,Okalipuram,West,38110,2,1,0
+97,Dayananda Nagar,Unassigned,35721,0,0,0
+98,Prakash Nagar,West,32913,1,1,0
+99,Rajaji Nagar,Unassigned,33084,0,0,0
+100,Basaveshwara Nagar,West,30333,1,1,0
+101,Kamakshipalya,Unassigned,30051,0,0,0
+102,Vrisabhavathi Nagar,West,50893,1,0,0
+103,Kaveripura,Unassigned,53532,0,0,0
+104,Govindaraja Nagar,Unassigned,26873,0,0,0
+105,Agrahara Dasarahalli,Unassigned,28355,0,0,0
+106,Dr. Raj Kumar Ward,West,24181,1,1,0
+107,Shivanagara,Unassigned,36461,0,0,0
+108,Sriramamandir,West,33866,1,1,0
+109,Chickpete,Unassigned,33292,0,0,0
+110,Sampangiram Nagar,Unassigned,27504,0,0,0
+111,Shantala Nagar,East,22995,2,2,0
+112,Domlur,Unassigned,30638,0,0,0
+113,Konena Agrahara,East,38108,1,1,0
+114,Agaram,Unassigned,36916,0,0,0
+115,Vannarpet,East,37060,1,1,0
+116,Nilasandra,South,48534,1,1,0
+117,Shanthi Nagar,East,42095,5,1,1
+118,Sudham Nagara,Unassigned,28784,0,0,0
+119,Dharmaraya Swamy Temple wa,South,27076,3,0,0
+120,Cottonpete,West,37344,1,1,0
+121,Binnipete,West,37354,1,1,0
+122,Kempapura Agrahara,South,40032,1,1,0
+123,Vijayanagar,South,40331,1,1,0
+124,Hosahalli,South,37347,1,1,0
+125,Marenahalli,Unassigned,21171,0,0,0
+126,Maruthi Mandir ward,Unassigned,29319,0,0,0
+127,Mudalapalya,West,43729,1,0,0
+128,Nagarabhavi,West,35780,1,1,0
+129,Jnana Bharathi ward,RR Nagar,68132,1,1,0
+130,Ullalu,RR Nagar,58199,2,2,0
+131,Nayandahalli,West,42785,1,1,0
+132,Attiguppe,Unassigned,41487,0,0,0
+133,Hampi Nagar,South,35113,1,1,0
+134,Bapuji Nagar,South,49484,1,1,0
+135,Padarayanapura,Unassigned,37599,0,0,0
+136,Jagajivanaramnagar,Unassigned,38639,0,0,0
+137,Rayapuram,West,36039,1,1,0
+138,Chalavadipalya,West,24801,1,0,0
+139,K R Market,Unassigned,29344,0,0,0
+140,Chamrajapet,West,32213,2,2,0
+141,Azad Nagar,Unassigned,38825,0,0,0
+142,Sunkenahalli,Unassigned,34666,0,0,0
+143,Vishveshwara Puram,South,32462,1,1,0
+144,Siddapura,South,34879,1,1,0
+145,Hombegowda Nagara,Unassigned,38309,0,0,0
+146,Lakkasandra,Unassigned,30667,0,0,0
+147,Adugodi,Unassigned,34299,0,0,0
+148,Ejipura,South,47004,3,1,1
+149,Varthuru,Mahadevapura,54625,5,5,0
+150,Bellanduru,Mahadevapura,80180,3,2,0
+151,Koramangala,South,38316,1,1,0
+152,Suddagunte Palya,South,39997,1,0,0
+153,Jayanagar,South,38151,2,2,0
+154,Basavanagudi,Unassigned,32640,0,0,0
+155,Hanumanth Nagar,South,36982,1,1,0
+156,Srinagar,Unassigned,41379,0,0,0
+157,Gali Anjenaya Temple ward,South,34653,1,0,0
+158,Deepanjali Nagar,South,45928,2,2,0
+159,Kengeri,Unassigned,40771,0,0,0
+160,Rajarajeshwari Nagar,RR Nagar,56897,9,9,1
+161,Hosakerehalli,South,46805,2,1,0
+162,Girinagar,Unassigned,43195,0,0,0
+163,Katriguppe,Unassigned,45572,0,0,0
+164,Vidyapeeta ward,Unassigned,43483,0,0,0
+165,Ganesh Mandir ward,Unassigned,25998,0,0,0
+166,Karisandra,Unassigned,27040,0,0,0
+167,Yediyur,Unassigned,32756,0,0,0
+168,Pattabhiram Nagar,Unassigned,28353,0,0,0
+169,Byrasandra,South,32066,1,1,0
+170,Jayanagar East,South,33927,1,1,0
+171,Gurappanapalya,South,48991,1,0,0
+172,Madivala,South,42624,1,1,0
+173,Jakkasandra,South,33521,1,1,0
+174,HSR Layout,Bommanahalli,63033,3,3,0
+175,Bommanahalli,Bommanahalli,43585,2,2,0
+176,BTM Layout,South,52250,1,1,0
+177,J P Nagar,Bommanahalli,28846,2,2,0
+178,Sarakki,Unassigned,31034,0,0,0
+179,Shakambari Nagar,South,25871,1,1,0
+180,Banashankari Temple ward,Unassigned,42171,0,0,0
+181,Kumaraswamy Layout,Unassigned,47182,0,0,0
+182,Padmanabha Nagar,Unassigned,41037,0,0,0
+183,Chikkalsandra,Unassigned,43364,0,0,0
+184,Uttarahalli,Unassigned,57209,0,0,0
+185,Yelchenahalli,Unassigned,46943,0,0,0
+186,Jaraganahalli,Unassigned,38294,0,0,0
+187,Puttenahalli,Unassigned,49207,0,0,0
+188,Bilekhalli,Bommanahalli,49884,4,3,0
+189,Hongasandra,Bommanahalli,68554,2,2,0
+190,Mangammanapalya,Unassigned,65890,0,0,0
+191,Singasandra,Bommanahalli,71004,1,1,0
+192,Begur,Bommanahalli,80037,1,1,0
+193,Arakere,Bommanahalli,58355,4,3,1
+194,Gottigere,Unassigned,51911,0,0,0
+195,Konankunte,Unassigned,57335,0,0,0
+196,Anjanapura,Unassigned,45608,0,0,0
+197,Vasanthpura,Unassigned,62057,0,0,0
+198,Hemmigepura,RR Nagar,50440,8,8,0
