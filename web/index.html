@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLOODGUARD – Bengaluru Urban Flood Risk &amp; Drainage Prioritisation</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title">FLOODGUARD</div>
+        <div class="brand-subtitle">Bengaluru Drainage DSS (Web)</div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+        <button class="nav-btn" data-view="drainage">Drainage Registry</button>
+        <button class="nav-btn" data-view="floods">Flood Incidents</button>
+        <button class="nav-btn" data-view="inspections">Inspections</button>
+        <button class="nav-btn" data-view="risk">Risk Assessment</button>
+        <button class="nav-btn" data-view="maintenance">Maintenance</button>
+        <button class="nav-btn" data-view="reports">Analytics &amp; Reports</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div>Static Web + Client DPS Engine</div>
+        <div>Browser Storage + CSV Datasets</div>
+        <button id="resetLocalBtn" class="btn-link" title="Reset locally added inspections &amp; maintenance">Reset Local Edits</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle" class="page-title">Dashboard</h1>
+          <p id="pageSubtitle" class="page-subtitle">Bengaluru stormwater drainage overview and DPS risk distribution</p>
+        </div>
+        <div class="topbar-actions">
+          <span id="dataStatusPill" class="status-pill loading">Loading datasets…</span>
+          <button id="refreshBtn" class="btn btn-secondary">Recalculate DPS</button>
+        </div>
+      </header>
+
+      <div class="disclaimer-bar">
+        <strong>Engineering Disclaimer:</strong> DPS is a relative maintenance prioritisation index for decision support, not a real-time flood forecast or probability.
+      </div>
+
+      <section id="viewContainer" class="view-container">
+        <div class="loading-box">Loading 198 wards, 6,839 drains, and 390 flood records…</div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
