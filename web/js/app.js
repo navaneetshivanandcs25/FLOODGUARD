@@ -10,6 +10,7 @@ const VIEW_META = {
   floods: ["Flood Incidents", "Inspect historical flood-prone locations and log new spatially-linked incidents"],
   inspections: ["Inspections", "Record field blockage/damage inspections and update drain condition & DPS"],
   risk: ["Risk Assessment", "Explainable Drainage Priority Score (DPS) rankings and component breakdown"],
+  map: ["Map View", "Interactive Bengaluru map of flood-prone locations and highest-priority drains"],
   maintenance: ["Maintenance", "Schedule drainage work orders and compare pre/post-maintenance condition"],
   reports: ["Analytics & Reports", "Ward-level flood/risk analytics and CSV / printable PDF exports"],
 };
@@ -80,6 +81,9 @@ function renderActiveView() {
       break;
     case "risk":
       renderRisk(container);
+      break;
+    case "map":
+      renderMap(container);
       break;
     case "maintenance":
       renderMaintenance(container);
@@ -343,7 +347,7 @@ function renderFloods(el) {
     </div>
   `;
 
-  document.getElementById("floodForm").addEventListener("submit", (e) => {
+  document.getElementById("floodForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const lat = Number(document.getElementById("fLat").value);
     const lon = Number(document.getElementById("fLon").value);
@@ -351,15 +355,19 @@ function renderFloods(el) {
       showToast("Coordinates must be within Bengaluru bounds (12.75–13.20, 77.35–77.85).");
       return;
     }
-    store.addFloodIncident({
-      location_name: document.getElementById("fLoc").value.trim(),
-      latitude: lat,
-      longitude: lon,
-      severity_level: document.getElementById("fSev").value,
-      incident_category: document.getElementById("fCat").value,
-    });
-    showToast("Flood incident saved & DPS scores recalculated.");
-    renderFloods(el);
+    try {
+      await store.addFloodIncident({
+        location_name: document.getElementById("fLoc").value.trim(),
+        latitude: lat,
+        longitude: lon,
+        severity_level: document.getElementById("fSev").value,
+        incident_category: document.getElementById("fCat").value,
+      });
+      showToast("Flood incident saved & DPS scores recalculated.");
+      renderFloods(el);
+    } catch (err) {
+      showToast(`Error: ${err.message}`);
+    }
   });
 
   const searchEl = document.getElementById("floodSearch");
@@ -476,24 +484,28 @@ function renderInspections(el) {
     </div>
   `;
 
-  document.getElementById("inspForm").addEventListener("submit", (e) => {
+  document.getElementById("inspForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const code = document.getElementById("iCode").value.trim().toUpperCase();
     if (!store.drains.some((d) => d.drain_code === code)) {
       showToast(`Drain code "${code}" not found.`);
       return;
     }
-    store.addInspection({
-      drain_code: code,
-      inspector_name: document.getElementById("iName").value.trim(),
-      inspection_date: document.getElementById("iDate").value,
-      blockage_severity: document.getElementById("iBlock").value,
-      damage_severity: document.getElementById("iDmg").value,
-      overall_condition: document.getElementById("iCond").value,
-      status: "COMPLETED",
-    });
-    showToast(`Inspection saved for ${code} & DPS updated.`);
-    renderInspections(el);
+    try {
+      await store.addInspection({
+        drain_code: code,
+        inspector_name: document.getElementById("iName").value.trim(),
+        inspection_date: document.getElementById("iDate").value,
+        blockage_severity: document.getElementById("iBlock").value,
+        damage_severity: document.getElementById("iDmg").value,
+        overall_condition: document.getElementById("iCond").value,
+        status: "COMPLETED",
+      });
+      showToast(`Inspection saved for ${code} & DPS updated.`);
+      renderInspections(el);
+    } catch (err) {
+      showToast(`Error: ${err.message}`);
+    }
   });
 }
 
@@ -635,6 +647,84 @@ function renderRisk(el) {
   update();
 }
 
+function renderMap(el) {
+  el.innerHTML = `
+    <div class="card toolbar">
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+        <input id="toggleFloods" type="checkbox" checked /> Flood Locations (${store.floods.length})
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+        <input id="toggleDrains" type="checkbox" checked /> Top 150 Priority Drains
+      </label>
+      <span style="margin-left:auto;color:var(--muted);font-size:12.5px">
+        Red/Orange = High/Critical Drains | Blue = Flood Points
+      </span>
+    </div>
+    <div class="card">
+      <div id="mapContainer"></div>
+    </div>
+  `;
+
+  if (!window.L) {
+    document.getElementById("mapContainer").innerHTML =
+      `<p style="padding:20px;color:var(--muted)">Leaflet map library could not load (check internet connection).</p>`;
+    return;
+  }
+
+  const map = window.L.map("mapContainer").setView([12.9716, 77.5946], 11);
+  window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors",
+    maxZoom: 18,
+  }).addTo(map);
+
+  const floodLayer = window.L.layerGroup().addTo(map);
+  for (const f of store.floods) {
+    if (!Number.isFinite(f.latitude) || !Number.isFinite(f.longitude)) continue;
+    window.L.circleMarker([f.latitude, f.longitude], {
+      radius: 5,
+      color: "#0284c7",
+      fillColor: "#38bdf8",
+      fillOpacity: 0.75,
+      weight: 1.5,
+    })
+      .bindPopup(`<strong>${esc(f.location_name)}</strong><br/>Severity: ${esc(f.severity_level)}<br/>Zone: ${esc(f.zone_name || "-")}`)
+      .addTo(floodLayer);
+  }
+
+  const drainLayer = window.L.layerGroup().addTo(map);
+  const drainByCode = new Map(store.drains.map((d) => [d.drain_code, d]));
+  for (const a of store.assessments.slice(0, 150)) {
+    const d = drainByCode.get(a.drain_code);
+    if (!d || !Number.isFinite(d.centroid_lat) || !Number.isFinite(d.centroid_lon)) continue;
+    const color =
+      a.priority_category === "CRITICAL"
+        ? "#dc2626"
+        : a.priority_category === "HIGH"
+          ? "#ea580c"
+          : "#d97706";
+    window.L.circleMarker([d.centroid_lat, d.centroid_lon], {
+      radius: 6,
+      color,
+      fillColor: color,
+      fillOpacity: 0.85,
+      weight: 1.5,
+    })
+      .bindPopup(
+        `<strong>${esc(a.drain_code)}</strong> (${esc(a.drain_type)})<br/>Ward: ${esc(a.ward_name)}<br/>Condition: ${esc(a.current_condition)}<br/><strong>DPS: ${a.total_dps.toFixed(2)} (${a.priority_category})</strong>`
+      )
+      .addTo(drainLayer);
+  }
+
+  document.getElementById("toggleFloods").addEventListener("change", (e) => {
+    if (e.target.checked) floodLayer.addTo(map);
+    else map.removeLayer(floodLayer);
+  });
+  document.getElementById("toggleDrains").addEventListener("change", (e) => {
+    if (e.target.checked) drainLayer.addTo(map);
+    else map.removeLayer(drainLayer);
+  });
+}
+
 function renderMaintenance(el) {
   const today = new Date().toISOString().slice(0, 10);
   el.innerHTML = `
@@ -704,29 +794,37 @@ function renderMaintenance(el) {
     </div>
   `;
 
-  document.getElementById("maintForm").addEventListener("submit", (e) => {
+  document.getElementById("maintForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const code = document.getElementById("mCode").value.trim().toUpperCase();
     if (!store.drains.some((d) => d.drain_code === code)) {
       showToast(`Drain code "${code}" not found.`);
       return;
     }
-    store.addMaintenance({
-      drain_code: code,
-      work_type: document.getElementById("mType").value,
-      status: "PENDING",
-      scheduled_date: document.getElementById("mDate").value,
-      assigned_team: document.getElementById("mTeam").value.trim(),
-    });
-    showToast(`Work order created for ${code}.`);
-    renderMaintenance(el);
+    try {
+      await store.addMaintenance({
+        drain_code: code,
+        work_type: document.getElementById("mType").value,
+        status: "PENDING",
+        scheduled_date: document.getElementById("mDate").value,
+        assigned_team: document.getElementById("mTeam").value.trim(),
+      });
+      showToast(`Work order created for ${code}.`);
+      renderMaintenance(el);
+    } catch (err) {
+      showToast(`Error: ${err.message}`);
+    }
   });
 
   el.querySelectorAll(".complete-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      store.completeMaintenance(Number(btn.dataset.id), "GOOD");
-      showToast("Work order completed & DPS recalculated.");
-      renderMaintenance(el);
+    btn.addEventListener("click", async () => {
+      try {
+        await store.completeMaintenance(Number(btn.dataset.id), "GOOD");
+        showToast("Work order completed & DPS recalculated.");
+        renderMaintenance(el);
+      } catch (err) {
+        showToast(`Error: ${err.message}`);
+      }
     });
   });
 }
@@ -842,12 +940,40 @@ async function bootstrap() {
     showToast("Cleared local browser edits.");
   });
 
+  const pill = document.getElementById("dataStatusPill");
+  const setProgress = (pct, label) => {
+    if (pct < 100) {
+      pill.textContent = `${label} ${pct}%`;
+      pill.className = "status-pill loading";
+    } else {
+      pill.textContent = `${store.statusNote} (${store.drains.length.toLocaleString()} drains)`;
+      pill.className = "status-pill ok";
+    }
+  };
+
   try {
-    await store.init();
-    const pill = document.getElementById("dataStatusPill");
-    pill.textContent = `Ready (${store.drains.length.toLocaleString()} drains)`;
-    pill.className = "status-pill ok";
-    renderActiveView();
+    await store.initLocal(setProgress);
+    renderActiveView(); // Show the full website immediately!
+
+    // Sync with Aiven Cloud MySQL in the background while showing live % in the top pill
+    let fakePct = 65;
+    const ticker = setInterval(() => {
+      if (fakePct < 88) {
+        fakePct += 3;
+        setProgress(fakePct, "Syncing Aiven MySQL…");
+      }
+    }, 400);
+
+    const synced = await store.syncCloud((pct, msg) => {
+      clearInterval(ticker);
+      setProgress(pct, msg);
+    });
+    clearInterval(ticker);
+    setProgress(100, store.statusNote);
+    if (synced) {
+      renderActiveView();
+      showToast("Synced live data from Aiven Cloud MySQL.");
+    }
   } catch (err) {
     document.getElementById("viewContainer").innerHTML = `
       <div class="card">

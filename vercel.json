@@ -1,4 +1,12 @@
 {
   "version": 2,
-  "outputDirectory": "web"
+  "outputDirectory": "web",
+  "functions": {
+    "web/api/*.js": {
+      "runtime": "nodejs20.x"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/web/api/$1" }
+  ]
 }

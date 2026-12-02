@@ -163,3 +163,59 @@ INNER JOIN (
     FROM risk_assessments
     GROUP BY drain_id
 ) latest ON r.assessment_id = latest.latest_assessment_id;
+
+-- 9. Ward-Level Risk & Flood Analytics View (Multi-table Join + Aggregation)
+CREATE OR REPLACE VIEW v_ward_risk_summary AS
+SELECT
+    w.ward_num,
+    w.ward_name,
+    COALESCE(w.zone_name, 'Unassigned') AS zone_name,
+    w.population,
+    COUNT(DISTINCT d.drain_id) AS total_drains,
+    COUNT(DISTINCT f.incident_id) AS total_flood_incidents,
+    SUM(CASE WHEN v.priority_category IN ('CRITICAL', 'HIGH') THEN 1 ELSE 0 END) AS high_critical_drains,
+    ROUND(COALESCE(AVG(v.total_dps), 0), 2) AS avg_dps,
+    ROUND(COALESCE(MAX(v.total_dps), 0), 2) AS max_dps
+FROM wards w
+LEFT JOIN drainage_locations d ON d.ward_num = w.ward_num
+LEFT JOIN flood_incidents f ON f.ward_num = w.ward_num
+LEFT JOIN v_latest_drain_risk v ON v.drain_id = d.drain_id
+GROUP BY w.ward_num, w.ward_name, w.zone_name, w.population;
+
+-- 10. Stored Procedure: Atomically record a completed inspection and sync parent drain state
+DROP PROCEDURE IF EXISTS sp_record_inspection;
+DELIMITER $$
+CREATE PROCEDURE sp_record_inspection(
+    IN p_drain_id BIGINT,
+    IN p_inspector_name VARCHAR(100),
+    IN p_inspection_date DATE,
+    IN p_blockage_severity VARCHAR(20),
+    IN p_damage_severity VARCHAR(20),
+    IN p_overall_condition VARCHAR(20),
+    IN p_remarks TEXT
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+        INSERT INTO inspections (
+            drain_id, inspector_name, inspection_date,
+            blockage_severity, damage_severity, overall_condition,
+            status, remarks, data_source
+        ) VALUES (
+            p_drain_id, p_inspector_name, p_inspection_date,
+            p_blockage_severity, p_damage_severity, p_overall_condition,
+            'COMPLETED', p_remarks, 'MANUAL_ENTRY'
+        );
+
+        UPDATE drainage_locations
+        SET current_condition = p_overall_condition,
+            last_inspection_date = p_inspection_date
+        WHERE drain_id = p_drain_id;
+    COMMIT;
+END$$
+DELIMITER ;

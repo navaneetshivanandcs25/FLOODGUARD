@@ -63,8 +63,9 @@ Urban flooding in Bengaluru is driven by blocked stormwater drains, insufficient
 |---|---|
 | Language | Java (`JDK 27`, compiled with Maven `--release 21`) |
 | Desktop GUI | JavaFX `23.0.2` *(7-module desktop GUI implemented in Phase 6)* |
-| Database | MySQL `8.4.9` |
-| Connectivity | JDBC (`mysql-connector-j 9.1.0`) with `PreparedStatement` |
+| Database | MySQL `8.4.9` (Local) / **Aiven for MySQL** (Cloud MySQL 8 with SSL) |
+| Connectivity | JDBC (`mysql-connector-j 9.1.0`) + `mysql2` (Vercel Serverless API) |
+| Web & Hosting | Static HTML/CSS/ES6 JS (`web/`) + Vercel Serverless Functions (`/api/*`) |
 | Build Tool | Apache Maven `3.9.9` + Maven Wrapper (`mvnw.cmd`) |
 | Data Formats | KML, CSV, PDF (`OpenPDF 2.0.3`) |
 
@@ -122,6 +123,8 @@ FLOODGUARD/
 ├── reports/            # Generated CSV/PDF analytical reports (Phase 7)
 ├── screenshots/        # Application screenshots (Phase 6/9)
 ├── src/                # Java/JavaFX source & tests (Phase 2+)
+├── web/                # Self-contained Web UI + Vercel /api/* serverless routes
+├── vercel.json         # Vercel deployment & /api/* routing configuration
 ├── PROJECT_PROGRESS.md # Mandatory phase-by-phase progress log
 └── README.md           # Project overview
 ```
@@ -135,10 +138,11 @@ FLOODGUARD/
   - `Apache Maven 3.9.9` (`C:\Users\Dell\tools\apache-maven-3.9.9`, plus `mvnw.cmd` wrapper in project root)
   - `MySQL Community Server 8.4.9` (`C:\Users\Dell\tools\mysql-8.4.9`, data in `C:\Users\Dell\tools\mysql-data`)
   - `Git 2.52.0`
-- **Database Configuration**:
-  1. Ensure MySQL is running (`C:\Users\Dell\tools\start-mysql.cmd` or your local `mysqld` service on port `3306`).
-  2. Run [database/schema.sql](database/schema.sql) to initialize `floodguard_db` (7 tables + `v_latest_drain_risk` view).
-  3. Copy [config/db.properties.example](config/db.properties.example) to `config/db.properties` (git-ignored) and set local credentials, or set `FLOODGUARD_DB_URL`, `FLOODGUARD_DB_USER`, `FLOODGUARD_DB_PASSWORD`.
+- **Database Configuration (Local or Cloud — Aiven for MySQL)**:
+  - **Why Aiven for MySQL?** We chose **Aiven for MySQL (Free Tier)** over **Supabase (PostgreSQL)** and **TiDB Cloud** because FLOODGUARD's [schema.sql](database/schema.sql) (MySQL `ENUM`, `AUTO_INCREMENT`, `ENGINE=InnoDB`, `v_latest_drain_risk` & `v_ward_risk_summary` views, and `sp_record_inspection` stored procedure) and Java DAOs (`mysql-connector-j`) are built natively for **MySQL 8**. Aiven provides genuine MySQL 8 with SSL (`sslMode=REQUIRED`) so both the Java desktop app and the Vercel web app share one live cloud database with **zero SQL/Java rewrites**.
+  1. For local MySQL: ensure `mysqld` is running on port `3306`; for cloud MySQL: create a free MySQL 8 service on **Aiven**.
+  2. Run [database/schema.sql](database/schema.sql) to initialize `floodguard_db` (7 tables, 2 views, and `sp_record_inspection` stored procedure).
+  3. Copy [config/db.properties.example](config/db.properties.example) to `config/db.properties` (git-ignored) and set your local or Aiven SSL credentials, or set `FLOODGUARD_DB_URL`, `FLOODGUARD_DB_USER`, `FLOODGUARD_DB_PASSWORD`.
 - **Build & Test**:
   - Run full test suite: `.\mvnw.cmd clean test` (**24/24** tests passing across 8 suites in Phase 8 QA).
   - Run JavaFX desktop application: `.\mvnw.cmd javafx:run`.

@@ -1,7 +1,13 @@
-# Copy this template to config/db.properties (git-ignored) and set local MySQL credentials.
+# Copy this template to config/db.properties (git-ignored) and set MySQL credentials.
 # Environment variables FLOODGUARD_DB_URL, FLOODGUARD_DB_USER, FLOODGUARD_DB_PASSWORD
 # override these properties if set.
 
+# Option A: Local MySQL 8.x
 db.url=jdbc:mysql://localhost:3306/floodguard_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
 db.user=floodguard_app
 db.password=CHANGE_ME_LOCAL_PASSWORD
+
+# Option B: Cloud MySQL 8.x (Aiven / TiDB Cloud / Railway / RDS) with SSL
+# db.url=jdbc:mysql://YOUR_CLOUD_HOST:PORT/floodguard_db?sslMode=REQUIRED&serverTimezone=Asia/Kolkata
+# db.user=YOUR_CLOUD_USER
+# db.password=YOUR_CLOUD_PASSWORD

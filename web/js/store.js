@@ -19,6 +19,8 @@ function loadLocalEdits() {
 
 export class FloodGuardStore {
   constructor() {
+    this.mode = "OFFLINE_CSV"; // "AIVEN_MYSQL" | "OFFLINE_CSV"
+    this.statusNote = "";
     this.wards = [];
     this.wardMap = new Map();
     this.baseDrains = [];
@@ -31,7 +33,79 @@ export class FloodGuardStore {
     this.ready = false;
   }
 
-  async init() {
+  async initLocal(onProgress) {
+    if (onProgress) onProgress(15, "Loading datasets…");
+    await this.loadFromCsv();
+    if (onProgress) onProgress(45, "Computing DPS…");
+    this.mode = "OFFLINE_CSV";
+    this.statusNote = "Local CSV Ready";
+    this.recomputeAll();
+    this.ready = true;
+    if (onProgress) onProgress(65, "Syncing Aiven MySQL…");
+  }
+
+  async syncCloud(onProgress) {
+    try {
+      const apiRes = await fetch("./api/bootstrap", { cache: "no-store" });
+      if (onProgress) onProgress(90, "Applying Cloud MySQL state…");
+      if (apiRes.ok) {
+        const data = await apiRes.json();
+        if (data.configured && data.counts && data.counts.drains > 0) {
+          this.mode = "AIVEN_MYSQL";
+          this.statusNote = "Aiven Cloud MySQL Connected";
+          this.applyApiDelta(data);
+          this.recomputeAll();
+          if (onProgress) onProgress(100, "Aiven Cloud MySQL Connected");
+          return true;
+        }
+        if (data.configured && (!data.counts || data.counts.drains === 0)) {
+          this.statusNote = "Aiven connected (empty tables) — CSV Mode";
+        } else if (data.error) {
+          this.statusNote = "Offline CSV Mode (Aiven unavailable)";
+        }
+      }
+    } catch {
+      this.statusNote = "Offline CSV Mode";
+    }
+    if (onProgress) onProgress(100, this.statusNote);
+    return false;
+  }
+
+  applyApiDelta(data) {
+    const drainByCode = new Map(this.baseDrains.map((d) => [d.drain_code, d]));
+    for (const u of data.drainUpdates || []) {
+      const d = drainByCode.get(u.drain_code);
+      if (d) {
+        d.current_condition = u.current_condition || d.current_condition;
+        d.last_inspection_date = u.last_inspection_date ? String(u.last_inspection_date).slice(0, 10) : null;
+        d.last_maintenance_date = u.last_maintenance_date ? String(u.last_maintenance_date).slice(0, 10) : null;
+      }
+    }
+
+    const manualFloods = (data.manualFloods || []).map((f) => ({
+      ...f,
+      ward_num: f.ward_num ? Number(f.ward_num) : null,
+      latitude: Number(f.latitude),
+      longitude: Number(f.longitude),
+      link_distance_m: f.link_distance_m != null ? Number(f.link_distance_m) : null,
+    }));
+    this.baseFloods = [...manualFloods, ...this.baseFloods];
+
+    this.edits = {
+      floods: [],
+      inspections: (data.inspections || []).map((i) => ({
+        ...i,
+        inspection_date: String(i.inspection_date).slice(0, 10),
+      })),
+      maintenance: (data.maintenance || []).map((m) => ({
+        ...m,
+        scheduled_date: String(m.scheduled_date).slice(0, 10),
+        completed_date: m.completed_date ? String(m.completed_date).slice(0, 10) : "",
+      })),
+    };
+  }
+
+  async loadFromCsv() {
     const [wardsTxt, drainsTxt, floodsTxt] = await Promise.all([
       fetch("./data/wards_processed.csv").then((r) => r.text()),
       fetch("./data/drainage_processed.csv").then((r) => r.text()),
@@ -66,16 +140,18 @@ export class FloodGuardStore {
       longitude: Number(f.longitude),
       link_distance_m: f.link_distance_m ? Number(f.link_distance_m) : null,
     }));
-
-    this.recomputeAll();
-    this.ready = true;
   }
 
   saveEdits() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.edits));
+    if (this.mode === "OFFLINE_CSV") {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.edits));
+    }
   }
 
   resetEdits() {
+    if (this.mode === "AIVEN_MYSQL") {
+      return;
+    }
     this.edits = { floods: [], inspections: [], maintenance: [] };
     localStorage.removeItem(STORAGE_KEY);
     this.recomputeAll();
@@ -84,7 +160,6 @@ export class FloodGuardStore {
   recomputeAll() {
     const today = new Date().toISOString().slice(0, 10);
 
-    // Clone base drains and apply inspection & maintenance state
     this.drains = this.baseDrains.map((d) => ({ ...d }));
     const drainByCode = new Map(this.drains.map((d) => [d.drain_code, d]));
 
@@ -145,11 +220,31 @@ export class FloodGuardStore {
     this.assessmentMap = new Map(this.assessments.map((a) => [a.drain_code, a]));
   }
 
-  addFloodIncident({ location_name, ward_num, zone_name, latitude, longitude, severity_level, incident_category, notes }) {
+  async addFloodIncident(payload) {
+    if (this.mode === "AIVEN_MYSQL") {
+      const res = await fetch("./api/floods", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error((await res.json()).error || "Failed to save flood incident");
+      const data = await res.json();
+      this.baseFloods.unshift({
+        id: data.incident_id,
+        ...payload,
+        linked_drain_id: data.linked_drain_id || "",
+        link_distance_m: data.link_distance_m,
+        source_file: "WEB_MANUAL_ENTRY",
+        data_source: "MANUAL_ENTRY",
+      });
+      this.recomputeAll();
+      return;
+    }
+
     let nearestCode = null;
     let nearestDist = Infinity;
     for (const d of this.drains) {
-      const dist = haversineMeters(latitude, longitude, d.centroid_lat, d.centroid_lon);
+      const dist = haversineMeters(payload.latitude, payload.longitude, d.centroid_lat, d.centroid_lon);
       if (dist <= 500 && dist < nearestDist) {
         nearestDist = dist;
         nearestCode = d.drain_code;
@@ -158,24 +253,30 @@ export class FloodGuardStore {
     this.edits.floods.push({
       id: Date.now(),
       external_id: "",
-      location_name,
-      ward_num: ward_num ? Number(ward_num) : null,
-      zone_name: zone_name || "",
-      latitude: Number(latitude),
-      longitude: Number(longitude),
-      severity_level,
-      incident_category,
+      ...payload,
+      ward_num: payload.ward_num ? Number(payload.ward_num) : null,
+      zone_name: payload.zone_name || "",
+      latitude: Number(payload.latitude),
+      longitude: Number(payload.longitude),
       linked_drain_id: nearestCode || "",
       link_distance_m: nearestCode ? Math.round(nearestDist * 100) / 100 : null,
       source_file: "WEB_MANUAL_ENTRY",
       data_source: "MANUAL_ENTRY",
-      notes: notes || "",
     });
     this.saveEdits();
     this.recomputeAll();
   }
 
-  addInspection(insp) {
+  async addInspection(insp) {
+    if (this.mode === "AIVEN_MYSQL") {
+      const res = await fetch("./api/inspections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(insp),
+      });
+      if (!res.ok) throw new Error((await res.json()).error || "Failed to save inspection");
+    }
+
     this.edits.inspections.unshift({
       id: Date.now(),
       ...insp,
@@ -185,10 +286,21 @@ export class FloodGuardStore {
     this.recomputeAll();
   }
 
-  addMaintenance(workOrder) {
+  async addMaintenance(workOrder) {
+    let createdId = Date.now();
+    if (this.mode === "AIVEN_MYSQL") {
+      const res = await fetch("./api/maintenance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(workOrder),
+      });
+      if (!res.ok) throw new Error((await res.json()).error || "Failed to create work order");
+      createdId = (await res.json()).maintenance_id;
+    }
+
     const drain = this.drains.find((d) => d.drain_code === workOrder.drain_code);
     this.edits.maintenance.unshift({
-      id: Date.now(),
+      id: createdId,
       ...workOrder,
       pre_condition: drain ? drain.current_condition : "UNINSPECTED",
       post_condition: "",
@@ -199,7 +311,16 @@ export class FloodGuardStore {
     this.recomputeAll();
   }
 
-  completeMaintenance(id, postCondition) {
+  async completeMaintenance(id, postCondition) {
+    if (this.mode === "AIVEN_MYSQL") {
+      const res = await fetch("./api/maintenance", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, post_condition: postCondition }),
+      });
+      if (!res.ok) throw new Error((await res.json()).error || "Failed to complete work order");
+    }
+
     const item = this.edits.maintenance.find((m) => m.id === id);
     if (!item || item.status === "COMPLETED") return;
     item.status = "COMPLETED";

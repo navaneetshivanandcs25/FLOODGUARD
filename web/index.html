@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FLOODGUARD – Bengaluru Urban Flood Risk &amp; Drainage Prioritisation</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -20,6 +21,7 @@
         <button class="nav-btn" data-view="floods">Flood Incidents</button>
         <button class="nav-btn" data-view="inspections">Inspections</button>
         <button class="nav-btn" data-view="risk">Risk Assessment</button>
+        <button class="nav-btn" data-view="map">Map View</button>
         <button class="nav-btn" data-view="maintenance">Maintenance</button>
         <button class="nav-btn" data-view="reports">Analytics &amp; Reports</button>
       </nav>
@@ -55,6 +57,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module" src="./js/app.js"></script>
 </body>
 </html>
